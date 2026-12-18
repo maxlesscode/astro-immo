@@ -246,6 +246,53 @@ small,
   gap: clamp(2rem, 4vw, 4.1rem);
   padding-block: clamp(2.1rem, 5vw, 4.8rem);
 }
+/* Decorative linework stays behind content and does not affect the layout. */
+.hero,
+.page-intro,
+.site-footer {
+  position: relative;
+  isolation: isolate;
+}
+.hero::before,
+.page-intro::before,
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/images/maison-filigrane.svg");
+  background-repeat: no-repeat;
+  background-size: clamp(17rem, 42vw, 35rem) auto;
+}
+.hero::before {
+  background-position: left 0 bottom -1rem;
+}
+.page-intro::before {
+  filter: brightness(1.095);
+  background-position: right 6% bottom -3.4rem;
+}
+.site-footer::before {
+  filter: brightness(1.095);
+  background-position: right 8% bottom -4.4rem;
+}
+@media (max-width: 43rem) {
+  .hero::before {
+    background-position: right -2.6rem top 1.4rem;
+  }
+  .page-intro::before,
+  .site-footer::before {
+    background-position: right -2.4rem bottom -2.4rem;
+  }
+}
+@media (forced-colors: active) {
+  .hero::before,
+  .page-intro::before,
+  .site-footer::before {
+    content: none;
+  }
+}
+
 .hero h1 em {
   font-weight: 400;
   color: var(--accent);
