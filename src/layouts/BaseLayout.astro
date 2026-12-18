@@ -6,8 +6,12 @@ import Footer from "../components/layout/Footer.astro";
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
+const fullTitle = `${title} | ${site.name}`;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const image = Astro.site && new URL("/images/rennes.webp", Astro.site);
 ---
 
 <!doctype html>
@@ -15,24 +19,21 @@ const { title, description = site.description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {site.name}</title>
+    <meta name="theme-color" content="#f6f7f0" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {Astro.site && (
-      <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    )}
-    <link rel="icon" href="/mark.svg" />
-    <script is:inline>
-      let theme = matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-      try {
-        theme = localStorage.getItem("theme") || theme;
-      } catch {}
-      document.documentElement.dataset.theme = theme;
-    </script>
+    {(site.demo || noindex) && <meta name="robots" content="noindex, follow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {image && <meta property="og:image" content={image} />}
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a class="sr-only focus:not-sr-only" href="#main">
+    <a class="skip" href="#main">
       Aller au contenu
     </a>
     <Header />

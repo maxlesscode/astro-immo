@@ -1,0 +1,47 @@
+---
+import { ArrowUpRight, MapPin } from "@lucide/astro";
+import { prixBien, type Bien } from "../config/biens";
+import { site } from "../config/site";
+interface Props {
+  bien: Bien;
+}
+const { bien } = Astro.props;
+---
+
+<article class="property" id={bien.id} data-bien={bien.id} tabindex="-1">
+  <div class="property-visual">
+    <img
+      src={`/images/${bien.image}.webp`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width="640"
+      height="425"
+    />
+    <span class="pill">
+      {bien.operation}
+      {site.demo && " · Exemple"}
+    </span>
+  </div>
+  <div class="property-body">
+    <p class="place">
+      <MapPin size={15} aria-hidden="true" /> {bien.quartier}, {bien.ville}
+    </p>
+    <h3>
+      <a href={`/biens/${bien.id.toLowerCase()}/`}>{bien.titre}</a>
+    </h3>
+    <p class="facts">
+      {bien.surface} m² <span aria-hidden="true">·</span> {bien.pieces} pièces
+    </p>
+    <div class="property-bottom">
+      <strong>{prixBien(bien)}</strong>
+      <a
+        class="circle-link"
+        href={`/biens/${bien.id.toLowerCase()}/`}
+        aria-label={`Voir le bien : ${bien.titre}`}
+      >
+        <ArrowUpRight size={21} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</article>

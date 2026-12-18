@@ -1,0 +1,59 @@
+---
+import Layout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import ContactBand from "../components/ContactBand.astro";
+import { House, KeyRound, MessagesSquare } from "@lucide/astro";
+const roles = [
+  {
+    title: "Transaction",
+    role: "Achat & vente",
+    body: "Affiner les critères, préparer les visites et suivre les étapes d’un achat ou d’une mise en vente.",
+    Icon: House,
+  },
+  {
+    title: "Location",
+    role: "Recherche & dossier",
+    body: "Faire le point sur le logement recherché, les justificatifs et le calendrier d’entrée.",
+    Icon: KeyRound,
+  },
+  {
+    title: "Accueil",
+    role: "Premier échange & suivi",
+    body: "Orienter votre demande, répondre aux premières questions et vous indiquer la suite.",
+    Icon: MessagesSquare,
+  },
+];
+---
+
+<Layout
+  title="L’équipe"
+  description="Les rôles de l’équipe qui accompagne les projets d’achat, de vente et de location à Rennes et dans sa métropole."
+>
+  <PageIntro
+    kicker="L’équipe"
+    title="À qui allez-vous parler ?"
+    description="Achat, vente ou location : la bonne personne au bon moment, avec un suivi qui ne vous oblige pas à raconter votre projet trois fois."
+  />
+  <section class="shell section">
+    <h2>Trois façons de vous accompagner.</h2>
+    <p>
+      Les fonctions sont présentées à titre d’exemple. Les noms et portraits de
+      l’équipe seront ajoutés avant la mise en ligne.
+    </p>
+    <div class="cards team-cards">
+      {roles.map(({ title, role, body, Icon }) => (
+        <article class="plain-card">
+          <div class="portrait-placeholder">
+            <Icon size={44} stroke-width={1.4} aria-hidden="true" />
+          </div>
+          <p class="eyebrow">{role}</p>
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <div class="shell last">
+    <ContactBand />
+  </div>
+</Layout>

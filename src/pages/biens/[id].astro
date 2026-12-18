@@ -1,0 +1,58 @@
+---
+import Layout from "../../layouts/BaseLayout.astro";
+import { biens, prixBien, type Bien } from "../../config/biens";
+import { site } from "../../config/site";
+import { ArrowLeft, ArrowUpRight, MapPin } from "@lucide/astro";
+export function getStaticPaths() {
+  return biens.map((bien) => ({
+    params: { id: bien.id.toLowerCase() },
+    props: { bien },
+  }));
+}
+const { bien } = Astro.props as { bien: Bien };
+---
+
+<Layout
+  title={`${bien.titre} · ${bien.operation}`}
+  description={bien.description}
+>
+  <section class="shell section split detail">
+    <div>
+      <a class="text-link" href="/biens/">
+        <ArrowLeft size={17} aria-hidden="true" /> Retour aux biens
+      </a>
+      <p class="eyebrow">
+        {bien.operation} · {bien.type}
+      </p>
+      <h1>{bien.titre}</h1>
+      <p class="place">
+        <MapPin size={17} aria-hidden="true" />
+        {bien.quartier}, {bien.ville}
+      </p>
+      <p class="detail-price">
+        {prixBien(bien)}{" "}
+        <span>
+          {bien.surface} m² · {bien.pieces} pièces
+        </span>
+      </p>
+      <p>{bien.description}</p>
+      {site.demo && (
+        <p class="notice">
+          Bien fictif, prix illustratif et image générée. Aucune visite ne peut
+          être réservée.
+        </p>
+      )}
+      <a class="button" href={`/contact/?bien=${bien.id}`}>
+        Échanger sur mon projet <ArrowUpRight size={17} aria-hidden="true" />
+      </a>
+      <p class="muted small">Référence {bien.id}</p>
+    </div>
+    <img
+      class="editorial-image"
+      src={`/images/${bien.image}.webp`}
+      width="640"
+      height="425"
+      alt=""
+    />
+  </section>
+</Layout>

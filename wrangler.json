@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "astro-starter",
+  "name": "astro-immo",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "./dist" }
+  "assets": {
+    "directory": "./dist"
+  }
 }
