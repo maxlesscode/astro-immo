@@ -660,6 +660,16 @@ input::placeholder {
 textarea {
   resize: vertical;
 }
+.budget-help {
+  font-size: 0.77rem;
+  margin-top: 0.2rem;
+}
+.budget-help p {
+  margin-bottom: 0;
+}
+.budget-help #budget-erreur {
+  color: #842d2d;
+}
 .filter-actions {
   display: flex;
   flex-wrap: wrap;

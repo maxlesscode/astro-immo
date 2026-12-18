@@ -3,7 +3,7 @@ import Layout from "../../layouts/BaseLayout.astro";
 import PageIntro from "../../components/PageIntro.astro";
 import BienCard from "../../components/BienCard.astro";
 import { biens } from "../../config/biens";
-import { Map, ArrowRight } from "@lucide/astro";
+import { Map } from "@lucide/astro";
 ---
 
 <Layout
@@ -16,7 +16,7 @@ import { Map, ArrowRight } from "@lucide/astro";
     description="Comparez les biens par type et par budget, puis repérez-les sur la carte. Les prix et emplacements de cette version sont illustratifs."
   />
   <section class="shell catalogue">
-    <form class="filters" id="filtres">
+    <form class="filters" id="filtres" aria-label="Filtres des biens" hidden>
       <label>
         Projet{" "}
         <select name="operation">
@@ -33,23 +33,28 @@ import { Map, ArrowRight } from "@lucide/astro";
           <option>Maison</option>
         </select>
       </label>
-      <label>
-        Budget maximal (€){" "}
-        <input
-          name="budget"
-          type="number"
-          min="0"
-          max="100000000"
-          step="1"
-          inputmode="numeric"
-          placeholder="Sans limite"
-        />
-        <small>Prix d’achat ou loyer mensuel.</small>
-      </label>
+      <div>
+        <label>
+          Budget maximal (€){" "}
+          <input
+            name="budget"
+            type="number"
+            min="0"
+            max="100000000"
+            step="1"
+            inputmode="numeric"
+            placeholder="Sans limite"
+            aria-describedby="budget-aide budget-erreur"
+          />
+        </label>
+        <div class="budget-help">
+          <p id="budget-aide">Prix d’achat ou loyer mensuel.</p>
+          <p id="budget-erreur" role="status" hidden>
+            Budget ignoré : entrez un montant entier entre 0 et 100 000 000 €.
+          </p>
+        </div>
+      </div>
       <div class="filter-actions">
-        <button type="submit" class="button" disabled>
-          Filtrer <ArrowRight size={17} aria-hidden="true" />
-        </button>
         <button type="reset" class="text-link">
           Réinitialiser
         </button>
@@ -113,11 +118,15 @@ import { Map, ArrowRight } from "@lucide/astro";
   const form = document.querySelector<HTMLFormElement>("#filtres");
   const mapNode = document.querySelector<HTMLElement>("#bien-map");
   const count = document.querySelector<HTMLElement>("#count");
+  const budgetInput = form?.querySelector<HTMLInputElement>(
+    'input[name="budget"]',
+  );
+  const budgetError = document.querySelector<HTMLElement>("#budget-erreur");
   const empty = document.querySelector<HTMLElement>("#empty");
   const background = document.querySelector<HTMLButtonElement>("#fond-carte");
   const state = document.querySelector<HTMLElement>("#etat-carte");
   const center: L.LatLngTuple = [48.108, -1.667];
-  if (mapNode && form && count && empty) {
+  if (mapNode && form && count && empty && budgetInput && budgetError) {
     const map = L.map(mapNode, {
       scrollWheelZoom: false,
       minZoom: 10,
@@ -197,12 +206,8 @@ import { Map, ArrowRight } from "@lucide/astro";
       },
     ).addTo(sketch);
 
-    function showResults(fields: FormData) {
-      const budgetRaw = fields.get("budget");
-      const budget =
-        typeof budgetRaw === "string" && budgetRaw !== ""
-          ? Number(budgetRaw)
-          : Infinity;
+    let lastResults: string | undefined;
+    function showResults(fields: FormData, budget: number) {
       const active = biens.filter(
         (b) =>
           (!fields.get("operation") ||
@@ -211,6 +216,9 @@ import { Map, ArrowRight } from "@lucide/astro";
           b.prix <= budget,
       );
       const ids = new Set(active.map((b) => b.id));
+      const key = [...ids].join(",");
+      if (key === lastResults) return;
+      lastResults = key;
       for (const card of document.querySelectorAll<HTMLElement>("[data-bien]"))
         card.hidden = !ids.has(card.dataset.bien || "");
       empty!.hidden = active.length !== 0;
@@ -257,17 +265,35 @@ import { Map, ArrowRight } from "@lucide/astro";
           { animate: false },
         );
     }
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      showResults(new FormData(form));
+    let budgetTimer: number | undefined;
+    const applyFilters = () => {
+      window.clearTimeout(budgetTimer);
+      const invalid = !budgetInput.validity.valid;
+      if (invalid) budgetInput.setAttribute("aria-invalid", "true");
+      else budgetInput.removeAttribute("aria-invalid");
+      budgetError.hidden = !invalid;
+      const budget =
+        invalid || budgetInput.value === ""
+          ? Infinity
+          : budgetInput.valueAsNumber;
+      showResults(new FormData(form), budget);
+    };
+    form.addEventListener("change", applyFilters);
+    budgetInput.addEventListener("input", () => {
+      window.clearTimeout(budgetTimer);
+      budgetTimer = window.setTimeout(applyFilters, 250);
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      applyFilters();
     });
     form.addEventListener("reset", () => {
-      setTimeout(() => showResults(new FormData(form)), 0);
+      window.clearTimeout(budgetTimer);
+      window.setTimeout(applyFilters, 0);
     });
-    const filter = form.querySelector<HTMLButtonElement>(
-      'button[type="submit"]',
-    );
-    if (filter) filter.disabled = false;
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) applyFilters();
+    });
     let tiles: L.TileLayer | undefined;
     if (background && state) {
       background.disabled = false;
@@ -306,7 +332,8 @@ import { Map, ArrowRight } from "@lucide/astro";
         layer.addTo(map);
       });
     }
-    showResults(new FormData(form));
+    applyFilters();
+    form.hidden = false;
     window.addEventListener("resize", () => map.invalidateSize());
   }
 </script>
