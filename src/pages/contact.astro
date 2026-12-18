@@ -1,0 +1,149 @@
+---
+import Layout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import { site } from "../config/site";
+import { ArrowUpRight, MapPin, Mail, Phone } from "@lucide/astro";
+const canContact = !site.demo && Boolean(site.email);
+---
+
+<Layout
+  title="Contacter l’agence"
+  description="Parlez-nous de votre projet immobilier à Rennes et dans sa métropole : achat, vente ou location."
+>
+  <PageIntro
+    kicker="Contact"
+    title="Racontez-nous votre projet."
+    description="Que vous ayez repéré un bien ou que votre réflexion commence tout juste, dites-nous où vous en êtes."
+  />
+  <section class="shell section contact-grid">
+    <aside class="contact-aside">
+      <h2>Un premier échange</h2>
+      <p>
+        Indiquez le secteur, le type de bien et votre horizon de recherche.
+        Quelques lignes suffisent.
+      </p>
+      <p class="info-row">
+        <MapPin size={20} aria-hidden="true" /> Rennes et les communes de la
+        métropole
+      </p>
+      {!site.demo && site.phone && site.phoneHref && (
+        <a class="info-row" href={`tel:${site.phoneHref}`}>
+          <Phone size={20} aria-hidden="true" />
+          {site.phone}
+        </a>
+      )}
+      {canContact && (
+        <a class="info-row" href={`mailto:${site.email}`}>
+          <Mail size={20} aria-hidden="true" />
+          {site.email}
+        </a>
+      )}
+    </aside>
+    <form
+      method="post"
+      class="plain-card contact-form"
+      data-recipient={canContact ? site.email : ""}
+      id="contact-form"
+    >
+      <h2>Votre demande</h2>
+      {!canContact && (
+        <p class="notice" id="contact-mode">
+          Formulaire de démonstration. Les informations saisies ne sont pas
+          envoyées. N’y indiquez pas de données réelles.
+        </p>
+      )}
+      <p class="notice" id="bien-note" hidden></p>
+      <label>
+        Votre projet{" "}
+        <select name="projet" required>
+          <option value="">Choisir un sujet</option>
+          <option>Acheter</option>
+          <option>Vendre</option>
+          <option>Louer</option>
+          <option>Autre demande</option>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>
+          Nom <input name="nom" autocomplete="name" maxlength="100" required />
+        </label>
+        <label>
+          E-mail{" "}
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="150"
+            required
+          />
+        </label>
+      </div>
+      <label>
+        Votre message{" "}
+        <textarea name="message" rows="5" maxlength="1600" required></textarea>
+      </label>
+      <p class="muted small">
+        <a href="/mentions-legales/#confidentialite">À propos de vos données</a>
+        . Ne joignez pas de justificatifs à ce premier échange.
+      </p>
+      <div class="actions">
+        <button type="submit" class="button" disabled>
+          {canContact ? "Préparer mon e-mail" : "Tester le formulaire"}{" "}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </button>
+      </div>
+      <p class="form-status" role="status"></p>
+      <noscript>
+        <p>
+          Activez JavaScript pour préparer la demande.
+          {canContact &&
+            " Vous pouvez aussi écrire directement à l’adresse indiquée."}
+        </p>
+      </noscript>
+    </form>
+  </section>
+</Layout>
+<script>
+  import { biens } from "../config/biens";
+  const form = document.querySelector<HTMLFormElement>("#contact-form");
+  if (form) {
+    const recipient = form.dataset.recipient;
+    const status = form.querySelector<HTMLElement>(".form-status");
+    const note = form.querySelector<HTMLElement>("#bien-note");
+    const button = form.querySelector<HTMLButtonElement>("button");
+    const ref = new URLSearchParams(location.search).get("bien");
+    const bien = biens.find((b) => b.id === ref);
+    if (bien && note) {
+      note.textContent = `Bien sélectionné : ${bien.titre} (${bien.id}).`;
+      note.hidden = false;
+      const select = form.elements.namedItem("projet");
+      if (select instanceof HTMLSelectElement)
+        select.value = bien.operation === "Location" ? "Louer" : "Acheter";
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!status || !form.reportValidity()) return;
+      if (!recipient) {
+        status.textContent =
+          "Le formulaire est valide. Aucun message n’a été envoyé.";
+        return;
+      }
+      const fields = new FormData(form);
+      const subject = bien
+        ? `Projet immobilier · ${bien.id}`
+        : "Projet immobilier à Rennes";
+      const body = [
+        `Projet : ${fields.get("projet")}`,
+        ...(bien ? [`Bien : ${bien.id}`] : []),
+        `Nom : ${fields.get("nom")}`,
+        `E-mail : ${fields.get("email")}`,
+        "",
+        String(fields.get("message")),
+      ].join("\r\n");
+      status.textContent =
+        "Votre application de messagerie s’ouvre. Relisez le message et envoyez-le depuis celle-ci.";
+      location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+    if (button) button.disabled = false;
+  }
+</script>

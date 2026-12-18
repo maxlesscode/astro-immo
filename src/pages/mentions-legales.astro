@@ -1,0 +1,66 @@
+---
+import Layout from "../layouts/BaseLayout.astro";
+import PageIntro from "../components/PageIntro.astro";
+---
+
+<Layout
+  title="Mentions légales et confidentialité"
+  description="Informations sur l’éditeur, les annonces, l’hébergement et la confidentialité du site."
+  noindex
+>
+  <PageIntro
+    kicker="Informations du site"
+    title="Mentions légales"
+    description="Cette page est une trame de préproduction. Elle doit être complétée avec les informations vérifiées de l’agence avant publication."
+  />
+  <div class="shell section legal">
+    <section>
+      <h2>Éditeur et hébergement</h2>
+      <p>
+        À renseigner : raison sociale, forme juridique, capital le cas échéant,
+        siège, immatriculation, coordonnées et direction de publication.
+        Compléter avec les coordonnées de l’hébergeur réellement retenu.
+      </p>
+    </section>
+    <section>
+      <h2>Activité immobilière et honoraires</h2>
+      <p>
+        À renseigner selon l’activité : carte professionnelle et organisme de
+        délivrance, responsabilité civile, garantie ou mention applicable,
+        médiateur de la consommation et lien vers le barème réel des honoraires.
+      </p>
+      <p>
+        Les annonces et prix visibles dans cette version sont des exemples.
+        Avant publication, renseigner pour chaque bien les informations
+        requises, notamment la présentation du prix et des honoraires, les
+        diagnostics et les informations propres à la vente ou à la location.
+      </p>
+    </section>
+    <section id="confidentialite">
+      <h2>Confidentialité et données personnelles</h2>
+      <p>
+        Le formulaire de cette démonstration ne transmet ni ne conserve de
+        données. Le fond de carte OpenStreetMap n’est chargé que si vous
+        l’activez. Cette action établit une connexion à ses serveurs.
+      </p>
+      <p>
+        Avant d’activer un contact réel, préciser le responsable du traitement,
+        les finalités, la base légale, les destinataires, la conservation et la
+        manière d’exercer ses droits. Cette démonstration n’installe aucun outil
+        de suivi publicitaire.
+      </p>
+    </section>
+    <section>
+      <h2>Sources pour compléter la page</h2>
+      <p>
+        <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37351">
+          Service Public : mentions obligatoires
+        </a>{" "}
+        ·{" "}
+        <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/lagent-immobilier-les-regles-qui-encadrent-la-profession">
+          DGCCRF : règles de l’activité immobilière
+        </a>
+      </p>
+    </section>
+  </div>
+</Layout>

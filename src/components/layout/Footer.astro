@@ -1,12 +1,36 @@
 ---
 import Container from "./Container.astro";
 import { site } from "../../config/site";
+import { ArrowUpRight } from "@lucide/astro";
 ---
 
-<footer>
+<footer class="site-footer">
   <Container>
-    <div class="flex justify-between py-8 text-sm">
-      {site.name}
+    <div class="footer-main">
+      <div>
+        <a href="/" class="wordmark">
+          <img width="40" height="40" alt="" src="/mark.svg" />
+          <span>
+            {site.name}
+            <small>IMMOBILIER À RENNES</small>
+          </span>
+        </a>
+        <p>Rennes et sa métropole. Des projets à taille humaine.</p>
+      </div>
+      <nav aria-label="Navigation de pied de page">
+        <a href="/biens/">Voir les biens</a>
+        <a href="/contact/">
+          Nous contacter <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+        <a href="/mentions-legales/">Mentions légales et confidentialité</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>
+        {site.demo
+          ? "Site de démonstration · identité, visuels et biens illustratifs."
+          : site.name}
+      </span>
       <a href="#main">Retour en haut ↑</a>
     </div>
   </Container>

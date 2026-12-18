@@ -1,123 +1,111 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Container from "../components/layout/Container.astro";
-import Foundations from "../components/sections/Foundations.astro";
-import Replay from "../components/animations/Replay.astro";
-import Card from "../components/ui/Card.astro";
-import Button from "../components/ui/Button.astro";
-import Badge from "../components/ui/Badge.astro";
-import Separator from "../components/ui/Separator.astro";
-import Dialog from "../components/ui/Dialog.astro";
-import Accordion from "../components/ui/Accordion.astro";
-import Input from "../components/ui/Input.astro";
-import Select from "../components/ui/Select.astro";
-import Textarea from "../components/ui/Textarea.astro";
-import Checkbox from "../components/ui/Checkbox.astro";
-import { ArrowRight } from "@lucide/astro";
+import BienCard from "../components/BienCard.astro";
+import ContactBand from "../components/ContactBand.astro";
+import { biens } from "../config/biens";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  MapPin,
+  Compass,
+  House,
+  MessageCircle,
+} from "@lucide/astro";
+const points = [
+  {
+    Icon: Compass,
+    titre: "D’ici, tout simplement",
+    texte:
+      "On parle quartiers, transports et commerces. Pas seulement de surface et de prix.",
+  },
+  {
+    Icon: House,
+    titre: "Des biens pour la vraie vie",
+    texte:
+      "Un premier appartement, une chambre de plus ou un jardin. On part de vos besoins et de votre budget.",
+  },
+  {
+    Icon: MessageCircle,
+    titre: "Des échanges clairs",
+    texte:
+      "On vous dit ce qui colle à votre projet, ce qui coince et quelle est la prochaine étape.",
+  },
+];
 ---
 
-<BaseLayout title="Catalogue">
-  <Container>
-    <div class="intro">
-      <code>ASTRO / UI</code>
-      <h1>Catalogue</h1>
-      <p>Styles et composants à tester en mode clair ou sombre.</p>
+<BaseLayout title="Agence immobilière de proximité à Rennes">
+  <section class="shell hero">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <MapPin size={16} aria-hidden="true" /> Rennes & sa métropole
+      </p>
+      <h1>
+        Un toit à Rennes.
+        <br />
+        <em>À votre mesure.</em>
+      </h1>
+      <p class="lede">
+        Acheter, vendre ou louer sans perdre le fil. Une agence de proximité
+        pour trouver un lieu qui vous ressemble et qui tient dans votre budget.
+      </p>
+      <div class="actions">
+        <a class="button" href="/biens/">
+          Voir les biens <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+        <a class="button button-outline" href="/contact/">
+          Parler de mon projet <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      </div>
     </div>
-    <Foundations />
-    <section id="composants">
-      <h2>
-        <span>02</span> Composants
-      </h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h3>Boutons et badges</h3>
-          <div class="row">
-            {(["primary", "outline", "quiet"] as const).map((variant, i) => (
-              <Button data-variant={variant} variant={variant}>
-                {["Principal", "Contour", "Discret"][i]}
-                {!i && <ArrowRight />}
-              </Button>
-            ))}
+    <figure class="hero-photo">
+      <img
+        src="/images/rennes.webp"
+        width="720"
+        height="480"
+        alt=""
+        fetchpriority="high"
+      />
+      <figcaption>
+        <MapPin size={18} aria-hidden="true" />
+        <span>
+          Le quotidien, ici.<small>Rennes · Illustration</small>
+        </span>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="principles" aria-label="Notre approche">
+    <div class="shell principle-grid">
+      {points.map(({ Icon, titre, texte }) => (
+        <article>
+          <span class="icon-tile">
+            <Icon size={22} aria-hidden="true" />
+          </span>
+          <div>
+            <h2>{titre}</h2>
+            <p>{texte}</p>
           </div>
-          <div class="row mt-4">
-            <Button disabled>Inactif</Button>
-            <Badge>
-              <output id="variant">primary</output>
-            </Badge>
-          </div>
-        </Card>
-        <Card>
-          <h3>Interactions</h3>
-          <Dialog
-            trigger="Ouvrir la boîte de dialogue"
-            title="Boîte de dialogue"
-          >
-            Utilisez Échap ou le bouton pour revenir au catalogue.
-          </Dialog>
-          <Accordion
-            items={[
-              {
-                title: "Comment changer les couleurs ?",
-                text: "Modifiez les variables dans src/styles/global.css.",
-              },
-              {
-                title: "Où régler le titre du site ?",
-                text: "Dans src/config/site.ts.",
-              },
-            ]}
-          />
-        </Card>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="shell section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">À découvrir</p>
+        <h2>De la place pour vos projets.</h2>
+        <p>Un aperçu du catalogue. Les biens présentés ici sont fictifs.</p>
       </div>
-    </section>
-    <section id="formulaire">
-      <h2>
-        <span>03</span> Formulaire et mouvement
-      </h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h3>Champs sans envoi</h3>
-          <fieldset class="grid gap-4">
-            <legend class="sr-only">Exemples de champs</legend>
-            <label for="email">
-              E-mail
-              <Input type="email" id="email" placeholder="nom@example.org" />
-            </label>
-            <label>
-              Format
-              <Select>
-                <option>SVG</option>
-                <option>PNG</option>
-              </Select>
-            </label>
-            <label>
-              Note
-              <Textarea rows="2" />
-            </label>
-            <label class="row">
-              <Checkbox /> Option de démonstration
-            </label>
-          </fieldset>
-        </Card>
-        <Card>
-          <h3>Animations</h3>
-          <p class="mb-4">Motion · rebond à la demande</p>
-          <Replay />
-          <Separator />
-          <p>CSS · apparition du titre et transitions des boutons</p>
-          <p class="mt-4">
-            Les animations sont désactivées si la réduction des mouvements est
-            activée.
-          </p>
-        </Card>
-      </div>
-    </section>
-  </Container>
+      <a class="text-link" href="/biens/">
+        Tout voir sur la carte <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+    </div>
+    <div class="cards">
+      {biens.map((bien) => (
+        <BienCard bien={bien} />
+      ))}
+    </div>
+  </section>
+  <div class="shell last">
+    <ContactBand />
+  </div>
 </BaseLayout>
-<script>
-  document.querySelectorAll<HTMLButtonElement>("[data-variant]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        document.querySelector("output")!.value = b.dataset.variant!;
-      }),
-  );
-</script>

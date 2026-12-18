@@ -1,5 +1,5 @@
 {
-  "name": "astro-starter",
+  "name": "astro-immo",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,11 +19,13 @@
     "@starwind-ui/astro": "^1.6.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
+    "leaflet": "^1.9.4",
     "motion": "^15.0.3",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/leaflet": "^1.9.21",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",

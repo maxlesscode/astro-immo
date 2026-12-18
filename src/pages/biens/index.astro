@@ -1,0 +1,312 @@
+---
+import Layout from "../../layouts/BaseLayout.astro";
+import PageIntro from "../../components/PageIntro.astro";
+import BienCard from "../../components/BienCard.astro";
+import { biens } from "../../config/biens";
+import { Map, ArrowRight } from "@lucide/astro";
+---
+
+<Layout
+  title="Biens immobiliers à Rennes : achat et location"
+  description="Explorez les appartements et maisons à Rennes et dans sa métropole par type, budget et emplacement sur une carte interactive."
+>
+  <PageIntro
+    kicker="Acheter ou louer"
+    title="Trouvez votre prochain quartier."
+    description="Comparez les biens par type et par budget, puis repérez-les sur la carte. Les prix et emplacements de cette version sont illustratifs."
+  />
+  <section class="shell catalogue">
+    <form class="filters" id="filtres">
+      <label>
+        Projet{" "}
+        <select name="operation">
+          <option value="">Tous les projets</option>
+          <option>Achat</option>
+          <option>Location</option>
+        </select>
+      </label>
+      <label>
+        Type de bien{" "}
+        <select name="type">
+          <option value="">Tous les biens</option>
+          <option>Appartement</option>
+          <option>Maison</option>
+        </select>
+      </label>
+      <label>
+        Budget maximal (€){" "}
+        <input
+          name="budget"
+          type="number"
+          min="0"
+          max="100000000"
+          step="1"
+          inputmode="numeric"
+          placeholder="Sans limite"
+        />
+        <small>Prix d’achat ou loyer mensuel.</small>
+      </label>
+      <div class="filter-actions">
+        <button type="submit" class="button" disabled>
+          Filtrer <ArrowRight size={17} aria-hidden="true" />
+        </button>
+        <button type="reset" class="text-link">
+          Réinitialiser
+        </button>
+      </div>
+    </form>
+    <div class="catalogue-grid">
+      <div class="catalogue-results">
+        <h2 id="resultats">Les biens</h2>
+        <p id="count" role="status">
+          {biens.length} biens de démonstration
+        </p>
+        <div class="cards catalogue-cards">
+          {biens.map((bien) => (
+            <BienCard bien={bien} />
+          ))}
+        </div>
+        <div id="empty" class="plain-card" hidden>
+          <h3>Aucun bien ne correspond.</h3>
+          <p>Augmentez le budget ou changez le type de bien.</p>
+        </div>
+      </div>
+      <aside class="map-card" aria-labelledby="titre-carte">
+        <div class="map-head">
+          <div>
+            <p class="eyebrow">
+              <Map size={17} aria-hidden="true" /> Rennes & alentours
+            </p>
+            <h2 id="titre-carte">Carte des biens</h2>
+          </div>
+        </div>
+        <div
+          id="bien-map"
+          aria-label="Carte interactive des biens. La liste présente les mêmes résultats."
+        ></div>
+        <div class="map-foot">
+          <button type="button" class="text-link" id="fond-carte" disabled>
+            Afficher le fond de carte OpenStreetMap
+          </button>
+          <p id="etat-carte" role="status">
+            Vue schématique. Emplacements indicatifs.
+          </p>
+          <noscript>
+            <p>
+              La carte et les filtres nécessitent JavaScript. Tous les biens
+              restent accessibles dans la liste.
+            </p>
+          </noscript>
+          <a class="small" href="#resultats">
+            Revenir à la liste
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+<script>
+  import "leaflet/dist/leaflet.css";
+  import L from "leaflet";
+  import { biens, prixBien } from "../../config/biens";
+
+  const form = document.querySelector<HTMLFormElement>("#filtres");
+  const mapNode = document.querySelector<HTMLElement>("#bien-map");
+  const count = document.querySelector<HTMLElement>("#count");
+  const empty = document.querySelector<HTMLElement>("#empty");
+  const background = document.querySelector<HTMLButtonElement>("#fond-carte");
+  const state = document.querySelector<HTMLElement>("#etat-carte");
+  const center: L.LatLngTuple = [48.108, -1.667];
+  if (mapNode && form && count && empty) {
+    const map = L.map(mapNode, {
+      scrollWheelZoom: false,
+      minZoom: 10,
+      maxZoom: 18,
+      zoomControl: false,
+      attributionControl: false,
+    }).setView(center, 12);
+    const zoom = L.control
+      .zoom({ zoomInTitle: "Zoom avant", zoomOutTitle: "Zoom arrière" })
+      .addTo(map);
+    zoom.getContainer()?.setAttribute("aria-label", "Zoom de la carte");
+    L.control.attribution({ prefix: false }).addTo(map);
+    map.createPane("zone-labels").style.zIndex = "590";
+    const markers = L.layerGroup().addTo(map);
+    const sketch = L.layerGroup().addTo(map);
+    const positions: [L.LatLngTuple, string][] = [
+      [[48.113, -1.682], "Rennes"],
+      [[48.132, -1.621], "Cesson-Sévigné"],
+      [[48.087, -1.616], "Chantepie"],
+      [[48.119, -1.735], "Vezin-le-Coquet"],
+      [[48.088, -1.705], "Saint-Jacques-de-la-Lande"],
+    ];
+    const label = (name: string) =>
+      L.divIcon({
+        className: "map-label",
+        html: `<span>${name}</span>`,
+        iconSize: [120, 20],
+        iconAnchor: [60, 30],
+      });
+    for (const [location, name] of positions)
+      L.marker(location, {
+        icon: label(name),
+        pane: "zone-labels",
+        keyboard: false,
+        interactive: false,
+      }).addTo(sketch);
+    L.polyline(
+      [
+        [48.133, -1.601],
+        [48.115, -1.622],
+        [48.108, -1.646],
+        [48.112, -1.67],
+        [48.109, -1.689],
+        [48.101, -1.71],
+        [48.08, -1.73],
+      ],
+      { color: "#8cbbc0", weight: 5, opacity: 0.8, interactive: false },
+    ).addTo(sketch);
+    L.polyline(
+      [
+        [48.17, -1.715],
+        [48.146, -1.7],
+        [48.127, -1.689],
+        [48.114, -1.681],
+        [48.11, -1.68],
+      ],
+      { color: "#8cbbc0", weight: 4, opacity: 0.8, interactive: false },
+    ).addTo(sketch);
+    L.polyline(
+      [
+        [48.142, -1.702],
+        [48.142, -1.658],
+        [48.133, -1.627],
+        [48.112, -1.624],
+        [48.09, -1.639],
+        [48.08, -1.686],
+        [48.093, -1.724],
+        [48.119, -1.729],
+        [48.142, -1.702],
+      ],
+      {
+        color: "#b0ac86",
+        weight: 3,
+        opacity: 0.75,
+        dashArray: "5 7",
+        interactive: false,
+      },
+    ).addTo(sketch);
+
+    function showResults(fields: FormData) {
+      const budgetRaw = fields.get("budget");
+      const budget =
+        typeof budgetRaw === "string" && budgetRaw !== ""
+          ? Number(budgetRaw)
+          : Infinity;
+      const active = biens.filter(
+        (b) =>
+          (!fields.get("operation") ||
+            b.operation === fields.get("operation")) &&
+          (!fields.get("type") || b.type === fields.get("type")) &&
+          b.prix <= budget,
+      );
+      const ids = new Set(active.map((b) => b.id));
+      for (const card of document.querySelectorAll<HTMLElement>("[data-bien]"))
+        card.hidden = !ids.has(card.dataset.bien || "");
+      empty!.hidden = active.length !== 0;
+      count!.textContent = `${active.length} ${active.length === 1 ? "bien trouvé" : "biens trouvés"}`;
+      markers.clearLayers();
+      for (const b of active) {
+        const marker = L.marker([b.lat, b.lng], {
+          title: b.titre,
+          alt: b.titre,
+          riseOnHover: true,
+          icon: L.divIcon({
+            className: "price-marker",
+            html: prixBien(b),
+            iconSize: [95, 34],
+            iconAnchor: [47, 34],
+            popupAnchor: [0, -35],
+          }),
+        });
+        const popup = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = b.titre;
+        const text = document.createElement("p");
+        text.textContent = `${b.quartier} · ${b.surface} m²`;
+        const link = document.createElement("a");
+        link.href = `/biens/${b.id.toLowerCase()}/`;
+        link.textContent = "Voir la fiche";
+        popup.append(title, text, link);
+        marker
+          .bindPopup(popup, { autoPanPadding: L.point(20, 25) })
+          .addTo(markers);
+        marker
+          .getElement()
+          ?.setAttribute("aria-label", `${b.titre}, ${prixBien(b)}`);
+      }
+      if (active.length > 1)
+        map.fitBounds(
+          L.latLngBounds(active.map((b) => [b.lat, b.lng] as L.LatLngTuple)),
+          { padding: [58, 66], maxZoom: 13, animate: false },
+        );
+      else
+        map.setView(
+          active[0] ? [active[0].lat, active[0].lng] : center,
+          active[0] ? 13 : 12,
+          { animate: false },
+        );
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      showResults(new FormData(form));
+    });
+    form.addEventListener("reset", () => {
+      setTimeout(() => showResults(new FormData(form)), 0);
+    });
+    const filter = form.querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    );
+    if (filter) filter.disabled = false;
+    let tiles: L.TileLayer | undefined;
+    if (background && state) {
+      background.disabled = false;
+      background.addEventListener("click", () => {
+        if (tiles) {
+          tiles.remove();
+          tiles = undefined;
+          sketch.addTo(map);
+          background.textContent = "Afficher le fond de carte OpenStreetMap";
+          state.textContent = "Vue schématique. Emplacements indicatifs.";
+          return;
+        }
+        const layer = L.tileLayer(
+          "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          {
+            attribution:
+              '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            maxZoom: 18,
+          },
+        );
+        tiles = layer;
+        background.textContent = "Revenir à la vue schématique";
+        state.textContent = "Chargement du fond de carte…";
+        layer.once("tileload", () => {
+          if (tiles === layer) {
+            sketch.remove();
+            state.textContent =
+              "Fond de carte OpenStreetMap. Emplacements indicatifs.";
+          }
+        });
+        layer.on("tileerror", () => {
+          if (tiles === layer && map.hasLayer(sketch))
+            state.textContent =
+              "Fond de carte indisponible. Les repères restent visibles.";
+        });
+        layer.addTo(map);
+      });
+    }
+    showResults(new FormData(form));
+    window.addEventListener("resize", () => map.invalidateSize());
+  }
+</script>
