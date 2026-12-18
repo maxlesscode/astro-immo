@@ -273,16 +273,19 @@ small,
   background-position: right 6% bottom -3.4rem;
 }
 .site-footer::before {
-  filter: brightness(1.095);
-  background-position: right 8% bottom -4.4rem;
+  background-image: url("/images/immeuble-filigrane.svg");
+  background-position: left 5% bottom -0.75rem;
+  background-size: clamp(18rem, 39vw, 29rem) auto;
 }
 @media (max-width: 43rem) {
   .hero::before {
     background-position: right -2.6rem top 1.4rem;
   }
-  .page-intro::before,
-  .site-footer::before {
+  .page-intro::before {
     background-position: right -2.4rem bottom -2.4rem;
+  }
+  .site-footer::before {
+    background-position: left 0 bottom -0.45rem;
   }
 }
 @media (forced-colors: active) {
